@@ -194,21 +194,18 @@
 
 <script>
   // ===== ตั้งค่าลิงก์ Microsoft Forms จริงตรงนี้ =====
-  // วิธีหา: เปิดฟอร์ม -> "..." -> Get pre-filled link -> กรอกค่าตัวอย่างในทุกช่อง -> Forms จะสร้าง URL ให้
-  // จากนั้นดูว่าพารามิเตอร์ไหน (เช่น r75d1, r75d2...) ตรงกับคำถามข้อไหน แล้วเอามาใส่ด้านล่างนี้
   const FORM_CONFIG = {
-    baseUrl: 'https://forms.office.com/r/XXXXXXXX', // <-- แทนที่ด้วย URL ฟอร์มจริง
+    baseUrl: 'https://forms.office.com/Pages/ResponsePage.aspx?id=9Nmdtm0MEEOdBSz5QwdTNc5p9sFCKRBPtdNnWlTYOeFUOFhaUkVZSVpKQUZRUVJNOVpKNlE5VTZLNy4u',
     fields: {
-      company:      'r1', // <-- แทนที่ด้วย field id จริง เช่น r75d1
-      dept:         'r2',
-      email:        'r3',
-      trainingDate: 'r4',
-      namesBlock:   'r5',
+      company:      'ra34c336a7c75417ebf44eb88a2736bf8', // 1. ชื่อบริษัท
+      dept:         'r2f909c0253804bda9cdef5f99205bf38', // 2. หน่วยงาน
+      email:        'r7b92371874c54983817d5426fa3e0580', // 3. อีเมล
+      trainingDate: 'r5d87f5e222754eeb9c33c5807f5dc499', // 4. วันที่เข้าอบรม
+      namesBlock:   'rcaa1c9111ada4bf8901e7461f3b8aee8', // 5. รายชื่อผู้เข้าอบรม
     }
   };
 
   // ===== ข้อมูลรอบอบรม (จำลองไฟล์ JSON ที่ Power Automate สร้างจาก SharePoint ตาราง "รอบอบรม") =====
-  // ของจริง: fetch('https://.../training-sessions.json') แทนอาเรย์นี้
   const trainingSessions = {
     '2026-07-03': { course: 'Safety Awareness รุ่น 13', time: '09:00-12:00', seatsLeft: 8,  seatsTotal: 20 },
     '2026-07-10': { course: 'Safety Awareness รุ่น 14', time: '09:00-12:00', seatsLeft: 2,  seatsTotal: 20 },
@@ -220,7 +217,7 @@
   const dowLabels = ['อา','จ','อ','พ','พฤ','ศ','ส'];
   const monthLabels = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
-  let viewYear = 2026, viewMonth = 6; // กรกฎาคม 2026 (0-indexed month = 6)
+  let viewYear = 2026, viewMonth = 6;
   let selectedDate = null;
 
   const calGrid = document.getElementById('calGrid');
@@ -292,7 +289,6 @@
 
   renderCalendar();
 
-  // ===== ส่วนรายชื่อผู้เข้าร่วม (เดิม) =====
   let participantCount = 0;
   const listEl = document.getElementById('participantList');
   const countBadge = document.getElementById('countBadge');
@@ -303,7 +299,6 @@
       row.querySelector('.num').textContent = i + 1;
     });
     countBadge.textContent = rows.length + ' คน';
-    // ปุ่มลบใช้ได้เมื่อมีมากกว่า 1 แถว
     rows.forEach(row => {
       row.querySelector('.remove-btn').disabled = rows.length <= 1;
       row.querySelector('.remove-btn').style.opacity = rows.length <= 1 ? '0.35' : '1';
@@ -329,7 +324,6 @@
 
   document.getElementById('addBtn').addEventListener('click', addParticipant);
 
-  // เริ่มต้นด้วย 1 แถว
   addParticipant();
 
   document.getElementById('submitBtn').addEventListener('click', () => {
@@ -353,8 +347,6 @@
 
     const session = trainingSessions[trainingDate];
 
-    // รวมรายชื่อเป็นข้อความก้อนเดียว คั่นด้วยขึ้นบรรทัดใหม่
-    // Power Automate จะ split(triggerBody, '\n') เพื่อแยกเป็นหลายแถวใน SharePoint
     const namesBlock = names.join('\n');
 
     const payload = {
@@ -363,18 +355,15 @@
       namesBlock, participantCount: names.length
     };
 
-    // แสดงตัวอย่างข้อมูลไว้เสมอ (เผื่อยังไม่ได้ตั้งค่า FORM_CONFIG หรืออยากเช็คก่อนส่ง)
     const preview = document.getElementById('preview');
     preview.textContent = JSON.stringify(payload, null, 2);
     preview.classList.add('show');
 
-    // ถ้ายังไม่ได้ใส่ FORM_CONFIG.baseUrl จริง ให้หยุดแค่ preview (โหมดทดสอบ)
     if(!FORM_CONFIG.baseUrl || FORM_CONFIG.baseUrl.includes('XXXXXXXX')){
       alert('โหมดทดสอบ: ยังไม่ได้ตั้งค่าลิงก์ Microsoft Forms จริง ดูตัวอย่างข้อมูลด้านล่างแทน');
       return;
     }
 
-    // สร้าง URL ไปยัง Microsoft Forms แบบ pre-filled แล้ว redirect จริง
     const params = new URLSearchParams();
     params.set(FORM_CONFIG.fields.company, company);
     params.set(FORM_CONFIG.fields.dept, dept);
