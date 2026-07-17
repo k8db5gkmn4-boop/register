@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ลงทะเบียนอบรมผู้รับเหมา</title>
+<style>
+  :root{
+    --ink:#1a2b2a;
+    --ink-soft:#4a5b59;
+    --paper:#f6f4ef;
+    --card:#ffffff;
+    --line:#e2e0d8;
+    --accent:#0f6b5c;
+    --accent-soft:#e5f2ee;
+    --danger:#b3452f;
+    --danger-soft:#fbeae6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Noto Sans Thai","Segoe UI",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    padding:32px 16px;
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:6px;
+  }
+  h1{font-size:22px;margin:0 0 4px;}
+  .sub{color:var(--ink-soft);font-size:14px;margin:0 0 24px;}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:22px;margin-bottom:16px;
+  }
+  .card h2{font-size:15px;margin:0 0 4px;}
+  .card p.hint{font-size:12px;color:var(--ink-soft);margin:0 0 16px;}
+  label{display:block;font-size:13px;color:var(--ink-soft);margin:0 0 6px;font-weight:600;}
+  input[type=text],input[type=email],input[type=date]{
+    width:100%;padding:10px 12px;border:1px solid var(--line);
+    border-radius:8px;font-size:14px;margin-bottom:14px;font-family:inherit;
+    background:#fff;color:var(--ink);
+  }
+  input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .participant-row{
+    display:flex;gap:8px;align-items:center;margin-bottom:10px;
+  }
+  .participant-row input{margin-bottom:0;flex:1;}
+  .participant-row .num{
+    width:22px;flex:none;font-size:12px;color:var(--ink-soft);text-align:center;
+  }
+  .remove-btn{
+    flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);
+    background:var(--danger-soft);color:var(--danger);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+  }
+  .remove-btn:hover{background:#f3d9d1;}
+  .add-btn{
+    width:100%;padding:10px;border-radius:8px;border:1px dashed var(--accent);
+    background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;
+    cursor:pointer;margin-top:4px;
+  }
+  .add-btn:hover{background:#d9ede7;}
+  .count-badge{
+    display:inline-block;background:var(--accent-soft);color:var(--accent);
+    font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px;
+  }
+  .submit-btn{
+    width:100%;padding:13px;border-radius:10px;border:none;
+    background:var(--accent);color:#fff;font-size:15px;font-weight:700;cursor:pointer;
+  }
+  .submit-btn:hover{background:#0c5a4d;}
+  .preview{
+    background:#0f1f1c;color:#d6ece6;border-radius:10px;padding:14px 16px;
+    font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+    display:none;font-family:"Consolas",monospace;
+  }
+  .preview.show{display:block;}
+  .preview-label{font-size:11px;color:var(--ink-soft);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.06em;}
+
+  /* ===== ปฏิทิน ===== */
+  .cal-header{
+    display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+  }
+  .cal-header button{
+    width:28px;height:28px;border-radius:7px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-soft);font-size:14px;cursor:pointer;
+  }
+  .cal-header button:hover{background:var(--accent-soft);color:var(--accent);}
+  .cal-header button:disabled{opacity:.3;cursor:not-allowed;}
+  .cal-title{font-size:13px;font-weight:700;}
+  .cal-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;
+  }
+  .cal-dow{
+    text-align:center;font-size:11px;color:var(--ink-soft);padding:4px 0;font-weight:600;
+  }
+  .cal-day{
+    text-align:center;padding:8px 0;border-radius:8px;font-size:13px;
+    color:#c8c5ba;cursor:default;position:relative;
+  }
+  .cal-day.open{
+    background:var(--accent-soft);color:var(--accent);cursor:pointer;font-weight:600;
+  }
+  .cal-day.open:hover{background:#d3ece4;}
+  .cal-day.selected{
+    background:var(--accent);color:#fff;
+  }
+  .cal-day.full{
+    background:var(--danger-soft);color:var(--danger);cursor:not-allowed;
+    text-decoration:line-through;opacity:.7;
+  }
+  .cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .cal-legend span{
+    display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink-soft);
+  }
+  .cal-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+  .dot-open{background:var(--accent-soft);border:1px solid var(--accent);}
+  .dot-selected{background:var(--accent);}
+  .dot-full{background:var(--danger-soft);border:1px solid var(--danger);}
+  .session-info{
+    background:var(--accent-soft);border-radius:9px;padding:10px 14px;margin-bottom:4px;
+    font-size:12px;color:#0c4f43;display:none;
+  }
+  .session-info.show{display:block;}
+  .session-info b{display:block;font-size:13px;margin-bottom:2px;}
+  .no-selection{
+    font-size:12px;color:var(--ink-soft);font-style:italic;
+  }
+  .sync-note{
+    font-size:11px;color:var(--ink-soft);margin-top:2px;display:flex;align-items:center;gap:5px;
+  }
+  .sync-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">ลงทะเบียนล่วงหน้า</div>
+  <h1>ลงทะเบียนอบรมผู้รับเหมา</h1>
+  <p class="sub">ตัวแทนบริษัทกรอกข้อมูลครั้งเดียว เพิ่มรายชื่อผู้เข้าร่วมได้ไม่จำกัดจำนวน</p>
+
+  <div class="card">
+    <h2>เลือกวันที่เข้าอบรม</h2>
+    <p class="hint">เลือกได้เฉพาะวันที่มีรอบอบรมเปิดอยู่เท่านั้น</p>
+
+    <div class="cal-header">
+      <button type="button" id="calPrev">‹</button>
+      <span class="cal-title" id="calTitle"></span>
+      <button type="button" id="calNext">›</button>
+    </div>
+
+    <div class="cal-grid" id="calGrid"></div>
+
+    <div class="cal-legend">
+      <span><i class="dot-open"></i>มีรอบเปิดอบรม</span>
+      <span><i class="dot-selected"></i>วันที่เลือก</span>
+      <span><i class="dot-full"></i>ที่นั่งเต็ม</span>
+    </div>
+
+    <div class="session-info" id="sessionInfo"></div>
+    <p class="no-selection" id="noSelection">ยังไม่ได้เลือกวันที่</p>
+    <p class="sync-note"><span class="sync-dot"></span>วันที่เปิดอบรมดึงมาจากไฟล์ที่ Power Automate สร้างจาก SharePoint อัตโนมัติ</p>
+  </div>
+
+  <div class="card">
+    <h2>ข้อมูลบริษัท</h2>
+    <p class="hint">กรอกครั้งเดียวสำหรับทุกคนในกลุ่ม</p>
+
+    <label for="company">ชื่อบริษัท</label>
+    <input type="text" id="company" placeholder="เช่น บริษัท เอบีซี จำกัด">
+
+    <label for="dept">หน่วยงาน</label>
+    <input type="text" id="dept" placeholder="เช่น ฝ่ายก่อสร้าง">
+
+    <label for="email">อีเมลติดต่อ (สำหรับรับบัตร)</label>
+    <input type="email" id="email" placeholder="name@company.com">
+  </div>
+
+  <div class="card">
+    <h2>รายชื่อผู้เข้าร่วม <span class="count-badge" id="countBadge">1 คน</span></h2>
+    <p class="hint">กด "เพิ่มรายชื่อ" เพื่อเพิ่มผู้เข้าร่วมคนถัดไป</p>
+
+    <div id="participantList"></div>
+    <button type="button" class="add-btn" id="addBtn">+ เพิ่มรายชื่อผู้เข้าร่วม</button>
+  </div>
+
+  <button type="button" class="submit-btn" id="submitBtn">ตรวจสอบและไปกรอกฟอร์มยืนยัน</button>
+
+  <div class="preview-label">ตัวอย่างข้อมูลที่จะส่งต่อ (สำหรับทดสอบ)</div>
+  <div class="preview" id="preview"></div>
+</div>
+
+<script>
+  // ===== ตั้งค่าลิงก์ Microsoft Forms จริงตรงนี้ =====
+  // วิธีหา: เปิดฟอร์ม -> "..." -> Get pre-filled link -> กรอกค่าตัวอย่างในทุกช่อง -> Forms จะสร้าง URL ให้
+  // จากนั้นดูว่าพารามิเตอร์ไหน (เช่น r75d1, r75d2...) ตรงกับคำถามข้อไหน แล้วเอามาใส่ด้านล่างนี้
+  const FORM_CONFIG = {
+    baseUrl: 'https://forms.office.com/r/XXXXXXXX', // <-- แทนที่ด้วย URL ฟอร์มจริง
+    fields: {
+      company:      'r1', // <-- แทนที่ด้วย field id จริง เช่น r75d1
+      dept:         'r2',
+      email:        'r3',
+      trainingDate: 'r4',
+      namesBlock:   'r5',
+    }
+  };
+
+  // ===== ข้อมูลรอบอบรม (จำลองไฟล์ JSON ที่ Power Automate สร้างจาก SharePoint ตาราง "รอบอบรม") =====
+  // ของจริง: fetch('https://.../training-sessions.json') แทนอาเรย์นี้
+  const trainingSessions = {
+    '2026-07-03': { course: 'Safety Awareness รุ่น 13', time: '09:00-12:00', seatsLeft: 8,  seatsTotal: 20 },
+    '2026-07-10': { course: 'Safety Awareness รุ่น 14', time: '09:00-12:00', seatsLeft: 2,  seatsTotal: 20 },
+    '2026-07-15': { course: 'Fire Fighting รุ่น 6',      time: '13:00-16:00', seatsLeft: 12, seatsTotal: 15 },
+    '2026-07-22': { course: 'Working at Height รุ่น 9',  time: '09:00-12:00', seatsLeft: 0,  seatsTotal: 25 },
+    '2026-08-05': { course: 'Electrical Safety รุ่น 4',  time: '09:00-12:00', seatsLeft: 17, seatsTotal: 20 },
+  };
+
+  const dowLabels = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+  const monthLabels = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+  let viewYear = 2026, viewMonth = 6; // กรกฎาคม 2026 (0-indexed month = 6)
+  let selectedDate = null;
+
+  const calGrid = document.getElementById('calGrid');
+  const calTitle = document.getElementById('calTitle');
+  const sessionInfo = document.getElementById('sessionInfo');
+  const noSelection = document.getElementById('noSelection');
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function dateKey(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+
+  function renderCalendar(){
+    calTitle.textContent = `${monthLabels[viewMonth]} ${viewYear + 543}`;
+    calGrid.innerHTML = '';
+    dowLabels.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-dow';
+      el.textContent = d;
+      calGrid.appendChild(el);
+    });
+
+    const firstDow = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for(let i = 0; i < firstDow; i++){
+      calGrid.appendChild(document.createElement('div'));
+    }
+
+    for(let d = 1; d <= daysInMonth; d++){
+      const key = dateKey(viewYear, viewMonth, d);
+      const session = trainingSessions[key];
+      const cell = document.createElement('div');
+      cell.textContent = d;
+      cell.className = 'cal-day';
+
+      if(session){
+        const isFull = session.seatsLeft <= 0;
+        cell.classList.add(isFull ? 'full' : 'open');
+        if(!isFull){
+          cell.addEventListener('click', () => selectDate(key));
+        }
+      }
+      if(key === selectedDate){
+        cell.classList.remove('open');
+        cell.classList.add('selected');
+      }
+      calGrid.appendChild(cell);
+    }
+  }
+
+  function selectDate(key){
+    selectedDate = key;
+    const s = trainingSessions[key];
+    sessionInfo.innerHTML = `<b>${s.course}</b>วันที่ ${key} · ${s.time} · เหลือที่นั่ง ${s.seatsLeft}/${s.seatsTotal}`;
+    sessionInfo.classList.add('show');
+    noSelection.style.display = 'none';
+    renderCalendar();
+  }
+
+  document.getElementById('calPrev').addEventListener('click', () => {
+    viewMonth--;
+    if(viewMonth < 0){ viewMonth = 11; viewYear--; }
+    renderCalendar();
+  });
+  document.getElementById('calNext').addEventListener('click', () => {
+    viewMonth++;
+    if(viewMonth > 11){ viewMonth = 0; viewYear++; }
+    renderCalendar();
+  });
+
+  renderCalendar();
+
+  // ===== ส่วนรายชื่อผู้เข้าร่วม (เดิม) =====
+  let participantCount = 0;
+  const listEl = document.getElementById('participantList');
+  const countBadge = document.getElementById('countBadge');
+
+  function renumber(){
+    const rows = listEl.querySelectorAll('.participant-row');
+    rows.forEach((row, i) => {
+      row.querySelector('.num').textContent = i + 1;
+    });
+    countBadge.textContent = rows.length + ' คน';
+    // ปุ่มลบใช้ได้เมื่อมีมากกว่า 1 แถว
+    rows.forEach(row => {
+      row.querySelector('.remove-btn').disabled = rows.length <= 1;
+      row.querySelector('.remove-btn').style.opacity = rows.length <= 1 ? '0.35' : '1';
+    });
+  }
+
+  function addParticipant(){
+    participantCount++;
+    const row = document.createElement('div');
+    row.className = 'participant-row';
+    row.innerHTML = `
+      <span class="num"></span>
+      <input type="text" class="participant-name" placeholder="ชื่อ-นามสกุล ผู้เข้าร่วม">
+      <button type="button" class="remove-btn" title="ลบรายชื่อนี้">×</button>
+    `;
+    row.querySelector('.remove-btn').addEventListener('click', () => {
+      row.remove();
+      renumber();
+    });
+    listEl.appendChild(row);
+    renumber();
+  }
+
+  document.getElementById('addBtn').addEventListener('click', addParticipant);
+
+  // เริ่มต้นด้วย 1 แถว
+  addParticipant();
+
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const company = document.getElementById('company').value.trim();
+    const dept = document.getElementById('dept').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const trainingDate = selectedDate;
+
+    const names = Array.from(document.querySelectorAll('.participant-name'))
+      .map(inp => inp.value.trim())
+      .filter(name => name.length > 0);
+
+    if(!trainingDate){
+      alert('กรุณาเลือกวันที่เข้าอบรมจากปฏิทินก่อน');
+      return;
+    }
+    if(!company || !email || names.length === 0){
+      alert('กรุณากรอกข้อมูลบริษัท และรายชื่อผู้เข้าร่วมอย่างน้อย 1 คน');
+      return;
+    }
+
+    const session = trainingSessions[trainingDate];
+
+    // รวมรายชื่อเป็นข้อความก้อนเดียว คั่นด้วยขึ้นบรรทัดใหม่
+    // Power Automate จะ split(triggerBody, '\n') เพื่อแยกเป็นหลายแถวใน SharePoint
+    const namesBlock = names.join('\n');
+
+    const payload = {
+      company, dept, email,
+      trainingDate, course: session.course, time: session.time,
+      namesBlock, participantCount: names.length
+    };
+
+    // แสดงตัวอย่างข้อมูลไว้เสมอ (เผื่อยังไม่ได้ตั้งค่า FORM_CONFIG หรืออยากเช็คก่อนส่ง)
+    const preview = document.getElementById('preview');
+    preview.textContent = JSON.stringify(payload, null, 2);
+    preview.classList.add('show');
+
+    // ถ้ายังไม่ได้ใส่ FORM_CONFIG.baseUrl จริง ให้หยุดแค่ preview (โหมดทดสอบ)
+    if(!FORM_CONFIG.baseUrl || FORM_CONFIG.baseUrl.includes('XXXXXXXX')){
+      alert('โหมดทดสอบ: ยังไม่ได้ตั้งค่าลิงก์ Microsoft Forms จริง ดูตัวอย่างข้อมูลด้านล่างแทน');
+      return;
+    }
+
+    // สร้าง URL ไปยัง Microsoft Forms แบบ pre-filled แล้ว redirect จริง
+    const params = new URLSearchParams();
+    params.set(FORM_CONFIG.fields.company, company);
+    params.set(FORM_CONFIG.fields.dept, dept);
+    params.set(FORM_CONFIG.fields.email, email);
+    params.set(FORM_CONFIG.fields.trainingDate, `${trainingDate} (${session.course})`);
+    params.set(FORM_CONFIG.fields.namesBlock, namesBlock);
+
+    window.location.href = `${FORM_CONFIG.baseUrl}?${params.toString()}`;
+  });
+</script>
+</body>
+</html>
