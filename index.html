@@ -371,7 +371,7 @@
     params.set(FORM_CONFIG.fields.trainingDate, `${trainingDate} (${session.course})`);
     params.set(FORM_CONFIG.fields.namesBlock, namesBlock);
 
-    window.location.href = `${FORM_CONFIG.baseUrl}?${params.toString()}`;
+    window.location.href = `${FORM_CONFIG.baseUrl}&${params.toString()}`;
   });
 </script>
 </body>
