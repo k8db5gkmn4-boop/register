@@ -24,7 +24,7 @@
     color:var(--ink);
     padding:32px 16px;
   }
-  .wrap{max-width:560px;margin:0 auto;}
+  .wrap{max-width:600px;margin:0 auto;}
   .eyebrow{
     font-size:12px;letter-spacing:.08em;text-transform:uppercase;
     color:var(--accent);font-weight:700;margin-bottom:6px;
@@ -38,19 +38,25 @@
   .card h2{font-size:15px;margin:0 0 4px;}
   .card p.hint{font-size:12px;color:var(--ink-soft);margin:0 0 16px;}
   label{display:block;font-size:13px;color:var(--ink-soft);margin:0 0 6px;font-weight:600;}
-  input[type=text],input[type=email],input[type=date]{
+  input[type=text],input[type=email],input[type=tel]{
     width:100%;padding:10px 12px;border:1px solid var(--line);
     border-radius:8px;font-size:14px;margin-bottom:14px;font-family:inherit;
     background:#fff;color:var(--ink);
   }
   input:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
   .participant-row{
-    display:flex;gap:8px;align-items:center;margin-bottom:10px;
+    display:grid;grid-template-columns:20px 1.5fr 1fr 32px;gap:8px;align-items:center;margin-bottom:10px;
   }
-  .participant-row input{margin-bottom:0;flex:1;}
+  .participant-row input{margin-bottom:0;}
   .participant-row .num{
-    width:22px;flex:none;font-size:12px;color:var(--ink-soft);text-align:center;
+    font-size:12px;color:var(--ink-soft);text-align:center;
   }
+  .participant-head{
+    display:grid;grid-template-columns:20px 1.5fr 1fr 32px;gap:8px;margin-bottom:6px;
+  }
+  .participant-head span{font-size:11px;color:var(--ink-soft);font-weight:600;}
   .remove-btn{
     flex:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);
     background:var(--danger-soft);color:var(--danger);font-size:16px;cursor:pointer;
@@ -141,6 +147,7 @@
   <h1>ลงทะเบียนอบรมผู้รับเหมา</h1>
   <p class="sub">ตัวแทนบริษัทกรอกข้อมูลครั้งเดียว เพิ่มรายชื่อผู้เข้าร่วมได้ไม่จำกัดจำนวน</p>
 
+  <!-- ===== 1. ปฏิทินเลือกวันที่ ===== -->
   <div class="card">
     <h2>เลือกวันที่เข้าอบรม</h2>
     <p class="hint">เลือกได้เฉพาะวันที่มีรอบอบรมเปิดอยู่เท่านั้น</p>
@@ -164,24 +171,43 @@
     <p class="sync-note"><span class="sync-dot"></span>วันที่เปิดอบรมดึงมาจากไฟล์ที่ Power Automate สร้างจาก SharePoint อัตโนมัติ</p>
   </div>
 
+  <!-- ===== 2. ข้อมูลบริษัทและตัวแทน ===== -->
   <div class="card">
-    <h2>ข้อมูลบริษัท</h2>
+    <h2>ข้อมูลบริษัทและตัวแทนผู้จอง</h2>
     <p class="hint">กรอกครั้งเดียวสำหรับทุกคนในกลุ่ม</p>
 
-    <label for="company">ชื่อบริษัท</label>
-    <input type="text" id="company" placeholder="เช่น บริษัท เอบีซี จำกัด">
+    <label for="companyName">ชื่อบริษัท</label>
+    <input type="text" id="companyName" placeholder="เช่น บริษัท เอบีซี จำกัด">
 
-    <label for="dept">หน่วยงาน</label>
-    <input type="text" id="dept" placeholder="เช่น ฝ่ายก่อสร้าง">
+    <label for="workUnit">หน่วยงานที่ปฏิบัติงาน</label>
+    <input type="text" id="workUnit" placeholder="เช่น ฝ่ายก่อสร้าง อาคาร A">
 
-    <label for="email">อีเมลติดต่อ (สำหรับรับบัตร)</label>
-    <input type="email" id="email" placeholder="name@company.com">
+    <div class="two-col">
+      <div>
+        <label for="repName">ชื่อตัวแทน (ผู้จอง)</label>
+        <input type="text" id="repName" placeholder="ชื่อ-นามสกุล">
+      </div>
+      <div>
+        <label for="repPhone">เบอร์โทรผู้จอง</label>
+        <input type="tel" id="repPhone" placeholder="08X-XXX-XXXX">
+      </div>
+    </div>
+
+    <label for="repEmail">อีเมลที่ใช้รับไฟล์บัตรผู้รับเหมา</label>
+    <input type="email" id="repEmail" placeholder="name@company.com">
   </div>
 
+  <!-- ===== 3. รายชื่อผู้เข้าอบรม ===== -->
   <div class="card">
-    <h2>รายชื่อผู้เข้าร่วม <span class="count-badge" id="countBadge">1 คน</span></h2>
-    <p class="hint">กด "เพิ่มรายชื่อ" เพื่อเพิ่มผู้เข้าร่วมคนถัดไป</p>
+    <h2>รายชื่อผู้เข้าอบรม <span class="count-badge" id="countBadge">1 คน</span></h2>
+    <p class="hint">เลข Staff Permit ไม่บังคับกรอก</p>
 
+    <div class="participant-head">
+      <span></span>
+      <span>ชื่อ นามสกุล</span>
+      <span>เลข Staff Permit</span>
+      <span></span>
+    </div>
     <div id="participantList"></div>
     <button type="button" class="add-btn" id="addBtn">+ เพิ่มรายชื่อผู้เข้าร่วม</button>
   </div>
@@ -193,19 +219,31 @@
 </div>
 
 <script>
-  // ===== ตั้งค่าลิงก์ Microsoft Forms จริงตรงนี้ =====
+  /* =========================================================================
+     ตั้งค่าลิงก์ Microsoft Forms ตรงนี้
+     วิธีหา field id: เปิดฟอร์ม -> "..." -> Get pre-filled link ->
+     กรอกค่าตัวอย่างในทุกช่อง -> Forms จะสร้าง URL ให้ -> คัดลอกรหัสแต่ละ r... มาใส่
+     (ตั้งชื่อ key เป็นชื่อความหมายไว้แล้ว แก้ไขแค่ค่าฝั่งขวาของแต่ละบรรทัดได้เลย
+      ไม่ต้องยุ่งกับส่วนอื่นของโค้ด)
+  ========================================================================= */
   const FORM_CONFIG = {
-    baseUrl: 'https://forms.office.com/Pages/ResponsePage.aspx?id=9Nmdtm0MEEOdBSz5QwdTNc5p9sFCKRBPtdNnWlTYOeFUOFhaUkVZSVpKQUZRUVJNOVpKNlE5VTZLNy4u',
+    baseUrl: 'https://forms.office.com/Pages/ResponsePage.aspx?id=XXXXXXXXXXXXXXXXXXXXXX',
     fields: {
-      company:      'ra34c336a7c75417ebf44eb88a2736bf8', // 1. ชื่อบริษัท
-      dept:         'r2f909c0253804bda9cdef5f99205bf38', // 2. หน่วยงาน
-      email:        'r7b92371874c54983817d5426fa3e0580', // 3. อีเมล
-      trainingDate: 'r5d87f5e222754eeb9c33c5807f5dc499', // 4. วันที่เข้าอบรม
-      namesBlock:   'rcaa1c9111ada4bf8901e7461f3b8aee8', // 5. รายชื่อผู้เข้าอบรม
+      companyName:   'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX1', // ชื่อบริษัท
+      workUnit:      'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX2', // หน่วยงานที่ปฏิบัติงาน
+      repName:       'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX3', // ชื่อตัวแทน (ผู้จอง)
+      repPhone:      'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX4', // เบอร์โทรผู้จอง
+      repEmail:      'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX5', // อีเมลรับไฟล์บัตร
+      trainingDate:  'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX6', // วันที่เข้าอบรม (ส่งเป็น MM/DD/YYYY)
+      namesBlock:    'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX7', // รายชื่อผู้เข้าอบรม (บรรทัดละ 1 คน)
+      permitsBlock:  'rXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX8', // เลข Staff Permit (เรียงบรรทัดตรงกับชื่อ ช่องว่างได้ถ้าไม่กรอก)
     }
   };
 
-  // ===== ข้อมูลรอบอบรม (จำลองไฟล์ JSON ที่ Power Automate สร้างจาก SharePoint ตาราง "รอบอบรม") =====
+  /* =========================================================================
+     ข้อมูลรอบอบรม (จำลองไฟล์ JSON ที่ Power Automate สร้างจาก SharePoint ตาราง "รอบอบรม")
+     ของจริง: เปลี่ยนตรงนี้เป็น fetch('URL ไฟล์ JSON จริง') แทน object นี้
+  ========================================================================= */
   const trainingSessions = {
     '2026-07-03': { course: 'Safety Awareness รุ่น 13', time: '09:00-12:00', seatsLeft: 8,  seatsTotal: 20 },
     '2026-07-10': { course: 'Safety Awareness รุ่น 14', time: '09:00-12:00', seatsLeft: 2,  seatsTotal: 20 },
@@ -217,8 +255,8 @@
   const dowLabels = ['อา','จ','อ','พ','พฤ','ศ','ส'];
   const monthLabels = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 
-  let viewYear = 2026, viewMonth = 6;
-  let selectedDate = null;
+  let viewYear = 2026, viewMonth = 6; // เริ่มที่กรกฎาคม 2026
+  let selectedDate = null; // เก็บเป็น 'YYYY-MM-DD' ภายในระบบเสมอ (ง่ายต่อการเทียบ/เรียง)
 
   const calGrid = document.getElementById('calGrid');
   const calTitle = document.getElementById('calTitle');
@@ -227,6 +265,12 @@
 
   function pad(n){ return String(n).padStart(2,'0'); }
   function dateKey(y,m,d){ return `${y}-${pad(m+1)}-${pad(d)}`; }
+
+  // แปลง 'YYYY-MM-DD' -> 'MM/DD/YYYY' สำหรับส่งเข้า Forms/SharePoint ตามที่กำหนด
+  function toMMDDYYYY(isoDateKey){
+    const [y, m, d] = isoDateKey.split('-');
+    return `${m}/${d}/${y}`;
+  }
 
   function renderCalendar(){
     calTitle.textContent = `${monthLabels[viewMonth]} ${viewYear + 543}`;
@@ -270,7 +314,7 @@
   function selectDate(key){
     selectedDate = key;
     const s = trainingSessions[key];
-    sessionInfo.innerHTML = `<b>${s.course}</b>วันที่ ${key} · ${s.time} · เหลือที่นั่ง ${s.seatsLeft}/${s.seatsTotal}`;
+    sessionInfo.innerHTML = `<b>${s.course}</b>วันที่ ${toMMDDYYYY(key)} · ${s.time} · เหลือที่นั่ง ${s.seatsLeft}/${s.seatsTotal}`;
     sessionInfo.classList.add('show');
     noSelection.style.display = 'none';
     renderCalendar();
@@ -289,7 +333,7 @@
 
   renderCalendar();
 
-  let participantCount = 0;
+  /* ===== ส่วนรายชื่อผู้เข้าร่วม + เลข Staff Permit ===== */
   const listEl = document.getElementById('participantList');
   const countBadge = document.getElementById('countBadge');
 
@@ -306,12 +350,12 @@
   }
 
   function addParticipant(){
-    participantCount++;
     const row = document.createElement('div');
     row.className = 'participant-row';
     row.innerHTML = `
       <span class="num"></span>
-      <input type="text" class="participant-name" placeholder="ชื่อ-นามสกุล ผู้เข้าร่วม">
+      <input type="text" class="participant-name" placeholder="ชื่อ นามสกุล">
+      <input type="text" class="participant-permit" placeholder="ไม่บังคับ">
       <button type="button" class="remove-btn" title="ลบรายชื่อนี้">×</button>
     `;
     row.querySelector('.remove-btn').addEventListener('click', () => {
@@ -323,38 +367,54 @@
   }
 
   document.getElementById('addBtn').addEventListener('click', addParticipant);
+  addParticipant(); // เริ่มต้นด้วย 1 แถว
 
-  addParticipant();
-
+  /* ===== ตรวจสอบและส่งข้อมูล ===== */
   document.getElementById('submitBtn').addEventListener('click', () => {
-    const company = document.getElementById('company').value.trim();
-    const dept = document.getElementById('dept').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const trainingDate = selectedDate;
+    const companyName = document.getElementById('companyName').value.trim();
+    const workUnit     = document.getElementById('workUnit').value.trim();
+    const repName      = document.getElementById('repName').value.trim();
+    const repPhone     = document.getElementById('repPhone').value.trim();
+    const repEmail     = document.getElementById('repEmail').value.trim();
+    const trainingDate = selectedDate; // 'YYYY-MM-DD' ภายในระบบ
 
-    const names = Array.from(document.querySelectorAll('.participant-name'))
-      .map(inp => inp.value.trim())
-      .filter(name => name.length > 0);
+    const rows = Array.from(document.querySelectorAll('.participant-row'));
+    const names = rows.map(r => r.querySelector('.participant-name').value.trim());
+    const permits = rows.map(r => r.querySelector('.participant-permit').value.trim());
+
+    // เก็บเฉพาะแถวที่มีชื่อ (ตัดแถวว่างทิ้ง) แต่คงตำแหน่งคู่กันระหว่างชื่อ-เลข permit ไว้
+    const validIndexes = names.map((n, i) => n.length > 0 ? i : -1).filter(i => i !== -1);
+    const validNames   = validIndexes.map(i => names[i]);
+    const validPermits = validIndexes.map(i => permits[i] || ''); // ว่างได้ ไม่บังคับ
 
     if(!trainingDate){
       alert('กรุณาเลือกวันที่เข้าอบรมจากปฏิทินก่อน');
       return;
     }
-    if(!company || !email || names.length === 0){
-      alert('กรุณากรอกข้อมูลบริษัท และรายชื่อผู้เข้าร่วมอย่างน้อย 1 คน');
+    if(!companyName || !workUnit || !repName || !repPhone || !repEmail){
+      alert('กรุณากรอกข้อมูลบริษัทและตัวแทนผู้จองให้ครบทุกช่อง');
+      return;
+    }
+    if(validNames.length === 0){
+      alert('กรุณากรอกรายชื่อผู้เข้าอบรมอย่างน้อย 1 คน');
       return;
     }
 
     const session = trainingSessions[trainingDate];
+    const trainingDateFormatted = toMMDDYYYY(trainingDate); // ส่งเป็น MM/DD/YYYY ตามที่กำหนด
 
-    const namesBlock = names.join('\n');
+    // รวมชื่อและ permit เป็นก้อนข้อความ คนละก้อน คั่นด้วยขึ้นบรรทัดใหม่ เรียงตำแหน่งตรงกัน
+    const namesBlock   = validNames.join('\n');
+    const permitsBlock = validPermits.join('\n');
 
     const payload = {
-      company, dept, email,
-      trainingDate, course: session.course, time: session.time,
-      namesBlock, participantCount: names.length
+      companyName, workUnit, repName, repPhone, repEmail,
+      trainingDate: trainingDateFormatted,
+      course: session.course, time: session.time,
+      participants: validNames.map((n, i) => ({ name: n, staffPermit: validPermits[i] })),
     };
 
+    // แสดงตัวอย่างข้อมูลไว้เสมอ (โหมดทดสอบ / ตรวจสอบก่อนส่ง)
     const preview = document.getElementById('preview');
     preview.textContent = JSON.stringify(payload, null, 2);
     preview.classList.add('show');
@@ -365,11 +425,14 @@
     }
 
     const params = new URLSearchParams();
-    params.set(FORM_CONFIG.fields.company, company);
-    params.set(FORM_CONFIG.fields.dept, dept);
-    params.set(FORM_CONFIG.fields.email, email);
-    params.set(FORM_CONFIG.fields.trainingDate, `${trainingDate} (${session.course})`);
-    params.set(FORM_CONFIG.fields.namesBlock, namesBlock);
+    params.set(FORM_CONFIG.fields.companyName,  companyName);
+    params.set(FORM_CONFIG.fields.workUnit,      workUnit);
+    params.set(FORM_CONFIG.fields.repName,       repName);
+    params.set(FORM_CONFIG.fields.repPhone,      repPhone);
+    params.set(FORM_CONFIG.fields.repEmail,      repEmail);
+    params.set(FORM_CONFIG.fields.trainingDate,  `${trainingDateFormatted} (${session.course})`);
+    params.set(FORM_CONFIG.fields.namesBlock,    namesBlock);
+    params.set(FORM_CONFIG.fields.permitsBlock,  permitsBlock);
 
     window.location.href = `${FORM_CONFIG.baseUrl}&${params.toString()}`;
   });
